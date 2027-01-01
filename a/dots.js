@@ -69,6 +69,8 @@ const fit=(a)=>{const r=a.r,e=a.s.ext;if(a.s.fill)return[r.width/2,r.height/2,Ma
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 const put=(k,s,o,sc,al)=>{const u=PD.u;gl.uniformMatrix3fv(u['r'+k],false,s.rot(T));gl.uniform2f(u['o'+k],o[0],o[1]);gl.uniform3f(u['s'+k],...sc);gl.uniform4f(u['f'+k],s.size*(small?.82:1),s.alpha*al,still?0:s.jit,0);
  const b=k==='a'?0:1;gl.bindBuffer(gl.ARRAY_BUFFER,s.bp);gl.vertexAttribPointer(b,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,s.bc);gl.vertexAttribPointer(2+b,3,gl.UNSIGNED_BYTE,true,0,0)};
+/* draw every shape once, invisibly, right after load so the first scroll has no hitch */
+const warm=Object.keys(S);
 let T=0,last=0,on=false,hooks=[];
 const RD=window.RD={onframe:f=>hooks.push(f),lookAt:l=>{globeAim=l;kick()},project(n,x,y,z=0){const a=st.find(q=>q.n===n);if(!a||!a.r)return null;const r=a.s.rot(T),k=fit(a),p=[0,1,2].map(i=>(r[i]*x+r[3+i]*y+r[6+i]*z)*k[i]),f=1500/(1500-p[2]);return{x:a.r.width/2+p[0]*f,y:a.r.height/2+p[1]*f,s:f*k[0],near:Math.abs(a.q)<H}}};
 const frame=now=>{on=false;const dt=Math.min(.05,(now-last)/1000||.016);last=now;if(!still)T+=dt;size();
@@ -85,6 +87,7 @@ const frame=now=>{on=false;const dt=Math.min(.05,(now-last)/1000||.016);last=now
   l.sort((p,q)=>p[6]-q[6]);l.forEach((r,k)=>{inst.set([r[0],r[1],r[2],r[3],r[4],r[5],0,0],k*8)});
   RD._cards=[l,cw,ch,R,h,e]}else RD._cards=null}else RD._cards=null;
  const drawD=()=>{gl.useProgram(PD.p);gl.bindVertexArray(vd);const u=PD.u;put('a',sA,oA,kA,al);put('b',sB,oB,kB,al);gl.uniform2f(u.cu,sA.cull,sB.cull);gl.uniform2f(u.vp,W,H);gl.uniform1f(u.m,m);gl.uniform1f(u.t,T);gl.uniform1f(u.dpr,D);gl.uniform3f(u.mouse,...mouse);gl.drawArrays(gl.POINTS,0,N)};
+ if(warm.length){const w=S[warm.pop()];gl.useProgram(PD.p);gl.bindVertexArray(vd);put('a',w,oA,kA,0);put('b',w,oA,kA,0);gl.uniform2f(PD.u.vp,W,H);gl.uniform1f(PD.u.dpr,D);gl.drawArrays(gl.POINTS,0,N)}
  drawD();
  if(RD._cards){const[l,cw,ch,R,h,e]=RD._cards;gl.useProgram(PC.p);gl.bindVertexArray(vc);gl.bindBuffer(gl.ARRAY_BUFFER,bi);gl.bufferSubData(gl.ARRAY_BUFFER,0,inst);const u=PC.u;gl.uniform2f(u.vp,W,H);const ny=h.top+h.height/2,nx=h.left+h.width/2;gl.uniform2f(u.o,nx+(W/2-nx)*e,ny+(H/2-ny)*e*.8);gl.uniform2f(u.cs,cw,ch);gl.uniform1f(u.R,R*(1+e*.7));gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(u.tx,0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,M)}
  for(const h of hooks)h(T,true);
